@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro de Ventas - Calzado</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --accent2:#06b6d4; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b1220,#0f172a 30%,#0b1220);
+      color:var(--text);
+      min-height:100dvh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:12px;
+    }
+    .wrap{width:100%;max-width:800px}
+    .card{
+      background:var(--card);
+      border:1px solid #1f2937;
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      padding:22px 18px;
+    }
+    h1{margin:0 0 10px;font-size:1.4rem;text-align:center}
+    p.sub{margin:0 0 20px;color:var(--muted);font-size:.95rem;text-align:center}
+    form{display:grid;gap:18px}
+    .row{display:flex;flex-direction:column;gap:14px}
+    @media(min-width:600px){
+      .row{flex-direction:row}
+    }
+    label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+    input,button{
+      width:100%;padding:14px;border-radius:14px;border:1px solid #243042;
+      background:#0b1220;color:var(--text);font-size:1rem;outline:none;
+    }
+    input::placeholder{color:#62708a}
+    input:focus{border-color:#334155;box-shadow:0 0 0 3px rgba(51,65,85,.35)}
+    .btns{display:grid;gap:12px;margin-top:10px}
+    .btn{cursor:pointer;border:none;font-weight:600;padding:14px}
+    .primary{background:linear-gradient(90deg,var(--accent),#16a34a);color:#052e16}
+    .secondary{background:linear-gradient(90deg,var(--accent2),#0891b2);color:#022c22}
+    .ghost{background:transparent;border:1px dashed #334155;color:#cbd5e1}
+    .footer{margin-top:14px;text-align:center}
+    .stamp{font-size:.85rem;color:#9ca3af}
+    .req{color:#f87171;margin-left:4px}
+    small.note{display:block;margin-top:8px;color:#93c5fd;font-size:.85rem;text-align:center}
+
+    /* ===== Modal respaldo para copiar manualmente ===== */
+    .copy-backup {
+      position: fixed; inset: 0; display: none; z-index: 9999;
+      background: rgba(0,0,0,.6); padding: 20px;
+    }
+    .copy-backup.active { display: grid; place-items: center; }
+    .copy-card {
+      width: min(720px, 92vw);
+      background: #0b1220; border: 1px solid #243042; border-radius: 16px;
+      padding: 14px; color: #e5e7eb;
+    }
+    .copy-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .copy-card p { margin: 0 0 8px; color: #94a3b8; font-size: .9rem; }
+    .copy-card textarea {
+      width: 100%; height: 180px; margin: 8px 0 12px;
+      padding: 12px; border-radius: 12px; border: 1px solid #334155;
+      background: #0f172a; color: #e5e7eb; resize: vertical;
+    }
+    .copy-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .copy-actions button {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid #334155;
+      background: #111827; color: #e5e7eb; font-weight: 600;
+    }
+    .copy-actions .close { background: transparent; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Registro de Ventas</h1>
+      <p class="sub">Completa los datos y elige: enviar al formulario o copiar para WhatsApp/SMS.</p>
+
+      <form id="ventaForm" autocomplete="on" novalidate>
+        <div>
+          <label>Nombre del Cliente <span class="req">*</span></label>
+          <input id="cliente" type="text" placeholder="Ej: Ana Pérez" required />
+        </div>
+
+        <div>
+          <label>CEDULA <span class="req">*</span></label>
+          <input id="cedula" inputmode="numeric" placeholder="Ej: 123456789" required />
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Teléfono <span class="req">*</span></label>
+            <input id="telefono" inputmode="tel" placeholder="Ej: 3001234567" required />
+          </div>
+          <div>
+            <label>Correo</label>
+            <input id="correo" type="email" placeholder="Ej: cliente@mail.com" />
+          </div>
+        </div>
+
+        <div>
+          <label>Artículo <span class="req">*</span></label>
+          <input id="articulo" type="text" placeholder="Ej: Tenis Modelo X – Talla 40" required />
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Precio (COP) <span class="req">*</span></label>
+            <input id="precio" type="text" inputmode="decimal" placeholder="Ej: 159000" required />
+          </div>
+          <div>
+            <label>Vendedor(a) <span class="req">*</span></label>
+            <input id="vendedor" type="text" placeholder="Tu nombre" required />
+          </div>
+        </div>
+
+        <div>
+          <label>Fecha y hora (automático)</label>
+          <input id="fecha" type="text" disabled />
+        </div>
+
+        <small class="note">Si no hay internet, usa <strong>Copiar texto</strong> o <strong>Abrir WhatsApp</strong>.</small>
+
+        <div class="btns">
+          <button class="btn primary" type="button" id="enviarFormBtn">Enviar al formulario</button>
+          <button class="btn secondary" type="button" id="copiarBtn">Copiar texto</button>
+          <button class="btn ghost" type="button" id="whatsappBtn">Abrir WhatsApp con texto</button>
+        </div>
+
+        <div class="footer">
+          <span id="status" class="stamp"></span>
+        </div>
+      </form>
+
+      <!-- Modal de respaldo para copiar manualmente -->
+      <div id="copyBackup" class="copy-backup" aria-hidden="true">
+        <div class="copy-card">
+          <h3>Copiar los datos</h3>
+          <p>Si tu celular no permite copiar automáticamente, mantén presionado el texto y elige <strong>Copiar</strong>.</p>
+          <textarea id="copyTextArea" readonly></textarea>
+          <div class="copy-actions">
+            <button type="button" class="close" id="closeBackup">Cerrar</button>
+            <button type="button" id="tryCopyAgain">Copiar otra vez</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario oculto Google Forms -->
+      <iframe name="hidden_iframe" style="display:none"></iframe>
+      <form id="gform" style="display:none" method="POST" target="hidden_iframe"
+        action="https://docs.google.com/forms/d/e/REEMPLAZA_FORM_ID/formResponse">
+        <!-- Mapea estos names con tus entry.xxxxxx -->
+        <input name="entry.1111111111" id="g_cliente" />
+        <input name="entry.2222222222" id="g_cedula" />
+        <input name="entry.3333333333" id="g_telefono" />
+        <input name="entry.4444444444" id="g_correo" />
+        <input name="entry.5555555555" id="g_articulo" />
+        <input name="entry.6666666666" id="g_precio" />
+        <input name="entry.7777777777" id="g_vendedor" />
+        <input name="entry.8888888888" id="g_fecha" />
+      </form>
+    </div>
+  </div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  const statusEl=$("status");
+
+  function ahora(){
+    try{
+      return new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Bogota'}).format(new Date());
+    }catch{
+      return new Date().toLocaleString();
+    }
+  }
+
+  function textoVenta(){
+    return [
+      "VENTA CALZADO",
+      "Fecha: "+$("fecha").value,
+      "Cliente: "+$("cliente").value.trim(),
+      "Cédula: "+$("cedula").value.trim(),
+      "Teléfono: "+$("telefono").value.trim(),
+      "Correo: "+($("correo").value.trim()||"—"),
+      "Artículo: "+$("articulo").value.trim(),
+      "Precio: "+$("precio").value.trim(),
+      "Vendedor: "+$("vendedor").value.trim()
+    ].join("\n");
+  }
+
+  function validar(){return $("ventaForm").reportValidity();}
+  $("fecha").value=ahora();
+
+  // ===== Copiado ultra-compatible =====
+  async function copyTextMobileSafe(text) {
+    // Intento 1: API moderna (HTTPS + gesto)
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch(e){}
+
+    // Intento 2: Textarea oculto + execCommand (sirve offline y en la mayoría de móviles)
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length); // iOS
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function openBackupModal(text){
+    $("copyTextArea").value = text;
+    const modal = $("copyBackup");
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden","false");
+  }
+  function closeBackupModal(){
+    const modal = $("copyBackup");
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden","true");
+  }
+
+  $("copiarBtn").onclick = async () => {
+    if (!validar()) return;
+    const txt = textoVenta();
+    const ok = await copyTextMobileSafe(txt);
+    if (ok) {
+      statusEl.textContent = "Texto copiado ✔️";
+    } else {
+      openBackupModal(txt);
+      statusEl.textContent = "No se pudo copiar automático. Copia manual.";
+    }
+  };
+  $("closeBackup").onclick = closeBackupModal;
+  $("tryCopyAgain").onclick = async () => {
+    const txt = $("copyTextArea").value;
+    const ok = await copyTextMobileSafe(txt);
+    if (ok) { statusEl.textContent = "Texto copiado ✔️"; closeBackupModal(); }
+    else { statusEl.textContent = "Sigue bloqueado por el navegador. Copia manual."; }
+  };
+
+  // ===== WhatsApp directo a tu número =====
+  $("whatsappBtn").onclick=()=>{
+    if(!validar()) return;
+    const txt=encodeURIComponent(textoVenta());
+    window.location.href="https://wa.me/573168679729?text="+txt;
+  };
+
+  // ===== Enviar a Google Form =====
+  $("enviarFormBtn").onclick=()=>{
+    if(!validar()) return;
+    $("fecha").value=ahora();
+
+    $("g_cliente").value=$("cliente").value;
+    $("g_cedula").value=$("cedula").value;
+    $("g_telefono").value=$("telefono").value;
+    $("g_correo").value=$("correo").value;
+    $("g_articulo").value=$("articulo").value;
+    $("g_precio").value=$("precio").value;
+    $("g_vendedor").value=$("vendedor").value;
+    $("g_fecha").value=$("fecha").value;
+
+    if($("gform").action.includes("REEMPLAZA_FORM_ID")){
+      statusEl.textContent="⚠️ Configura el Google Form (ACTION y entry.*).";
+      return;
+    }
+    $("gform").submit();
+    statusEl.textContent="Enviado al formulario ✔️";
+    $("ventaForm").reset();
+    $("fecha").value=ahora();
+  };
+</script>
+</body>
+</html>
